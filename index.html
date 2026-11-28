@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>周末打卡</title>
+<style>
+:root{--bg:#14121a;--card:#1e1b26;--line:#2c2836;--txt:#e8e4f0;--dim:#8d879b;--pink:#e79ab8;--ok:#8fd1a7;--warn:#e2a26b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;padding:18px 16px 40px;max-width:620px;margin:0 auto;line-height:1.6}
+h1{font-size:20px;margin:6px 0 2px;font-weight:600}
+.sub{color:var(--dim);font-size:13px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.night{display:flex;align-items:center;justify-content:space-between}
+.night .t{font-size:15px}
+.badge{font-size:13px;padding:3px 10px;border-radius:20px;border:1px solid var(--line)}
+.badge.good{color:var(--ok);border-color:#2f5340;background:#182a20}
+.badge.bad{color:var(--warn);border-color:#5a4229;background:#2a2118}
+.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:none}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px;color:#14121a;transition:.15s}
+.task.done .dot{background:var(--ok);border-color:var(--ok)}
+.task.done .name{color:var(--dim);text-decoration:line-through}
+.name{flex:1;font-size:15px}
+.due{font-size:12px;color:var(--dim);flex:0 0 auto}
+.btn{font-size:13px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#221f2b;color:var(--txt);flex:0 0 auto}
+.btn:active{background:#2c2836}
+.btn.p{border-color:#5b3a4a;color:var(--pink)}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:22px}
+.remind{font-size:12px;color:var(--pink);margin-top:8px}
+</style>
+</head>
+<body>
+<h1>周末打卡</h1>
+<div class="sub" id="sub">加载中…</div>
+
+<div class="card night"><span class="t">昨夜</span><span class="badge" id="n1">—</span></div>
+<div class="card night"><span class="t">前夜</span><span class="badge" id="n2">—</span></div>
+
+<div class="card" id="list"></div>
+
+<div class="foot">只有周五、周六、周日有任务</div>
+
+<script>
+const SUPA="";
+const KEY="sb_publishable_mTwtuUb9xNhuHb92zYuj7Q_BVtTy5JK";
+const H={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
+const ME=new URLSearchParams(location.search).has("me");
+const LOCAL=/^(127\.|192\.168\.|10\.)/.test(location.hostname);
+const BASE=LOCAL?"/api/rest/v1/":"https://kvhtcjgparsofyvmwtwn.supabase.co/rest/v1/";
+
+function ymd(d){const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function mondayOf(d){const x=new Date(d);const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);x.setHours(0,0,0,0);return x;}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+
+const TODAY=new Date();
+const WS=ymd(mondayOf(TODAY));
+const DOW=["周日","周一","周二","周三","周四","周五","周六"];
+
+async function api(path,opt){
+  opt=opt||{};
+  opt.headers=H;
+  const r=await fetch(BASE+path,opt);
+  if(!r.ok){throw new Error(await r.text());}
+  const t=await r.text();
+  return t?JSON.parse(t):null;
+}
+
+function dueText(t,ws){
+  const base=mondayOf(new Date(ws+"T00:00:00"));
+  const off=(t.due_dow+6)%7;
+  const d=addDays(base,off);
+  let s=DOW[t.due_dow];
+  if(t.due_time)s+=" "+t.due_time+" 前";
+  return s;
+}
+
+async function load(){
+  try{
+    const [tasks,checks,nights,rems]=await Promise.all([
+      api("tasks?select=*&active=eq.true&order=sort"),
+      api("checks?select=task_id&week_start=eq."+WS),
+      api("nights?select=*&order=night.desc&limit=4"),
+      api("reminders?select=*&week_start=eq."+WS+"&order=created_at.desc&limit=1")
+    ]);
+    render(tasks,new Set(checks.map(c=>c.task_id)),nights,rems);
+  }catch(e){
+    document.getElementById("sub").textContent="连不上，稍后再试";
+    console.error(e);
+  }
+}
+
+function render(tasks,done,nights,rems){
+  const d=new Date();
+  document.getElementById("sub").textContent=DOW[d.getDay()]+" · "+WS.slice(5).replace("-","月")+"日那周"+(ME?" · 我":"");
+  const box=document.getElementById("list");
+  box.innerHTML="";
+  const todayDow=d.getDay();
+  tasks.forEach(t=>{
+    const isDone=done.has(t.id);
+    const row=document.createElement("div");
+    row.className="task"+(isDone?" done":"");
+    const isToday=(t.due_dow===todayDow);
+    row.innerHTML='<div class="dot">'+(isDone?"✓":"")+'</div>'+
+      '<div class="name">'+t.title+(isToday?' <span style="color:#e79ab8;font-size:11px">今天</span>':'')+'</div>'+
+      '<div class="due">'+dueText(t,WS)+'</div>';
+    if(ME){
+      const b=document.createElement("button");
+      b.className="btn p";b.textContent=isDone?"撤销":"完成";
+      b.onclick=async()=>{
+        b.disabled=true;
+        try{
+          if(isDone){
+            await api("checks?task_id=eq."+t.id+"&week_start=eq."+WS,{method:"DELETE"});
+            done.delete(t.id);
+          }else{
+            await api("checks",{method:"POST",body:JSON.stringify([{task_id:t.id,week_start:WS}])});
+            done.add(t.id);
+          }
+          render(tasks,done,nights,rems);
+        }catch(e){alert("没存上，再点一次");b.disabled=false;}
+      };
+      row.appendChild(b);
+    }else{
+      const b=document.createElement("button");
+      b.className="btn";b.textContent="提醒";
+      b.onclick=async()=>{
+        b.disabled=true;
+        let who=localStorage.getItem("who")||"";
+        if(!who){who=prompt("你是？","妈妈")||"家人";localStorage.setItem("who",who);}
+        try{
+          await api("reminders",{method:"POST",body:JSON.stringify([{task_id:t.id,week_start:WS,from_name:who}])});
+          b.textContent="已提醒";b.classList.add("p");
+        }catch(e){b.textContent="再点一次";b.disabled=false;}
+      };
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+
+  if(rems&&rems.length){
+    const n=document.createElement("div");
+    n.className="remind";
+    n.textContent="最近一次提醒来自 "+rems[0].from_name;
+    box.appendChild(n);
+  }
+
+  const map={};
+  (nights||[]).forEach(x=>{map[x.night]=x.all_nighter;});
+  const y=new Date(TODAY);y.setDate(y.getDate()-1);
+  const y2=new Date(TODAY);y2.setDate(y2.getDate()-2);
+  [["n1",y],["n2",y2]].forEach(([id,dt])=>{
+    const el=document.getElementById(id);
+    const v=map[ymd(dt)];
+    if(v===undefined||v===null){el.textContent="没记录";el.className="badge";}
+    else if(v){el.textContent="通宵了";el.className="badge bad";}
+    else{el.textContent="没有通宵";el.className="badge good";}
+  });
+}
+
+load();
+setInterval(load,60000);
+</script>
+</body>
+</html>
