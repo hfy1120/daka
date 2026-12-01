@@ -5,29 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>周末打卡</title>
 <style>
-:root{--bg:#14121a;--card:#1e1b26;--line:#2c2836;--txt:#e8e4f0;--dim:#8d879b;--pink:#e79ab8;--ok:#8fd1a7;--warn:#e2a26b}
+:root{--bg:#f8f6f2;--card:#fff;--line:#eee7dd;--txt:#35312c;--dim:#9a938b;--pink:#cf7391;--ok:#4e9d72;--warn:#c8843c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;padding:18px 16px 40px;max-width:620px;margin:0 auto;line-height:1.6}
-h1{font-size:20px;margin:6px 0 2px;font-weight:600}
-.sub{color:var(--dim);font-size:13px;margin-bottom:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;padding:22px 16px 40px;max-width:620px;margin:0 auto;line-height:1.65}
+h1{font-size:21px;margin:2px 0 2px;font-weight:600;letter-spacing:.5px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 1px 3px rgba(120,100,80,.05)}
 .night{display:flex;align-items:center;justify-content:space-between}
-.night .t{font-size:15px}
-.badge{font-size:13px;padding:3px 10px;border-radius:20px;border:1px solid var(--line)}
-.badge.good{color:var(--ok);border-color:#2f5340;background:#182a20}
-.badge.bad{color:var(--warn);border-color:#5a4229;background:#2a2118}
-.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.night .t{font-size:15px;color:var(--txt)}
+.badge{font-size:13px;padding:3px 11px;border-radius:20px;border:1px solid var(--line);color:var(--dim);background:#fbf9f6}
+.badge.good{color:var(--ok);border-color:#cfe6d9;background:#f0f8f3}
+.badge.bad{color:var(--warn);border-color:#f0dcc4;background:#fdf6ec}
+.task{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #f3eee7}
 .task:last-child{border-bottom:none}
-.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px;color:#14121a;transition:.15s}
+.dot{width:23px;height:23px;border-radius:50%;border:1.5px solid #ddd4c9;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;transition:.15s}
 .task.done .dot{background:var(--ok);border-color:var(--ok)}
 .task.done .name{color:var(--dim);text-decoration:line-through}
 .name{flex:1;font-size:15px}
 .due{font-size:12px;color:var(--dim);flex:0 0 auto}
-.btn{font-size:13px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#221f2b;color:var(--txt);flex:0 0 auto}
-.btn:active{background:#2c2836}
-.btn.p{border-color:#5b3a4a;color:var(--pink)}
-.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:22px}
-.remind{font-size:12px;color:var(--pink);margin-top:8px}
+.btn{font-size:13px;padding:6px 13px;border-radius:10px;border:1px solid var(--line);background:#fbf9f6;color:var(--txt);flex:0 0 auto}
+.btn:active{background:#f2ece3}
+.btn.p{border-color:#f0cfd9;color:var(--pink);background:#fdf2f5}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:24px}
+.remind{font-size:12px;color:var(--pink);margin-top:10px}
 </style>
 </head>
 <body>
