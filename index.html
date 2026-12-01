@@ -34,6 +34,7 @@ h1{font-size:20px;margin:6px 0 2px;font-weight:600}
 <h1>周末打卡</h1>
 <div class="sub" id="sub">加载中…</div>
 
+<div class="card night"><span class="t">本周</span><span class="badge" id="prog">—</span></div>
 <div class="card night"><span class="t">昨夜</span><span class="badge" id="n1">—</span></div>
 <div class="card night"><span class="t">前夜</span><span class="badge" id="n2">—</span></div>
 
@@ -93,6 +94,8 @@ async function load(){
 function render(tasks,done,nights,rems){
   const d=new Date();
   document.getElementById("sub").textContent=DOW[d.getDay()]+" · "+WS.slice(5).replace("-","月")+"日那周"+(ME?" · 我":"");
+  const pg=document.getElementById("prog");
+  if(pg){pg.textContent=done.size+" / "+tasks.length+" 条";pg.className="badge "+(done.size>=tasks.length?"good":"");}
   const box=document.getElementById("list");
   box.innerHTML="";
   const todayDow=d.getDay();
